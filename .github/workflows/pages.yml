@@ -1,0 +1,29 @@
+# Publishes the bag-o-chips site to GitHub Pages on every push.
+name: Publish site
+on:
+  push:
+    branches: [main, bagochips-rethink]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect only the files visitors need
+        run: |
+          mkdir _site
+          cd bag-o-chips
+          cp -r ./*.html ./*.css menu.js assets js vendor ../_site/
+      - uses: actions/upload-pages-artifact@v3
+      - id: deployment
+        uses: actions/deploy-pages@v4
