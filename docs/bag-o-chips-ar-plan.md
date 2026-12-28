@@ -243,7 +243,7 @@ We assume the phone is held at chest height. That is a guess, so the packet may 
 | Soft contact shadow | The strongest cue that it is standing on something |
 | Matching brightness | Darken or warm the packet to suit the camera picture |
 | Entrance with weight | Fall, squash, bounce, crumbs and dust |
-| Eye contact | It turns to follow the phone |
+| Facing you | It turns to follow the phone, and the shine on its goggles shifts as you move |
 | Light sensor smoothing | Removes shake. Too much makes it lag |
 | Staying in one area | Little walking, so floor errors are not exposed |
 
@@ -367,7 +367,7 @@ Check character and brand names, including "Captain Crunch-er", for trademark pr
 ### 8.1 Design
 
 - **Body:** the real packet, with crimped top and bottom, foil wrinkles, purple facets and the actual logo.
-- **Face:** in the upper third, above the logo, so the brand stays readable. Large eyes, thick brows, very wide mouth.
+- **Face:** in the upper third, above the logo, so the brand stays readable. No eyes: goggles instead, nine pairs (nacho, chip, onion ring, jalapeño, cheese drip, pixel, aviator, shutter, sleep mask) matched to the act, and a very wide mouth. Mood comes from the mouth, the arms and how the goggles sit.
 - **Limbs:** thin rubber-hose arms and simple legs. They give strong silhouettes on a small screen.
 - **Signature details:** the logo's crown appears only for special moments, and a loud foil crinkle accompanies every move.
 - **Personality:** a cheeky friend who believes it is a celebrity working at a chips stall. Every encounter is a mood of that one person, which keeps it consistent.
@@ -378,9 +378,9 @@ Check character and brand names, including "Captain Crunch-er", for trademark pr
 |---|---|
 | Body | One mesh with about five spine bones for bend, squash and stretch |
 | Arms and legs | Simple bone chains |
-| Face | Swappable flat images for eyes, brows and mouth. Cheaper than sculpted expressions, and suits exaggerated meme faces |
+| Face | Swappable flat images for the mouth; goggles are a separate piece that tilts and slips. Cheaper than sculpted expressions, and suits exaggerated meme faces |
 | Puff and deflate | One or two shape changes, for gasping and sulking |
-| Props | Crown, cape, sunglasses and antennae as separate items on shared attachment points |
+| Props | Crown, cape and antennae as separate items on shared attachment points |
 | Gold version | Material change on the same model |
 
 The existing bag geometry and label drawing are a good visual reference. Blender needs its own properly riggable model.

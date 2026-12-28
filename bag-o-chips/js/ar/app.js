@@ -64,7 +64,7 @@ function begin() {
   if (url) { URL.revokeObjectURL(url); url = null; } result = null; $('play').removeAttribute('src'); hint(''); words(''); setStage('act');
   Object.assign(m, { frames: 0, time: 0, worst: Infinity, sec: 0, secFrames: 0, act: act.name, clip: null });
   run = { act, ...(n.script || script(act)), t: 0, line: null, beat: 0, syl: 0, landed: false, over: false, end2: 0, react: 0 };
-  const me = run; stage.packet.wear(act.wear); $('badge').textContent = ''; stage.packet.pose({ mood: 'o', armL: [2.4, 0.3], armR: [2.4, 0.3] }); stage.packet.talking = false;
+  const me = run; stage.packet.wear({ ...act.wear, goggles: act.goggles[Math.floor(Math.random() * act.goggles.length)] }); $('badge').textContent = ''; stage.packet.pose({ mood: 'o', armL: [2.4, 0.3], armR: [2.4, 0.3] }); stage.packet.talking = false;
   stage.drop(() => { me.landed = true; startSong(me); play('land'); play(act.entry || 'boing'); buzz(40); if (!m.first) m.first = performance.now(); });
   remember(act.id); prepare(); paint(); me.taped = clip.start(); report();
 }

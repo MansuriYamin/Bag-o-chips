@@ -1,12 +1,13 @@
 // The packet as a character: the shop's own bag with a face, arms and legs. Rough test model.
 import * as THREE from 'three';
 import { Bag, BAG_H, halfWidth, halfDepth } from '../bag.js';
+import { makeGoggles } from './goggles.js';
 
 const LEG = 0.55, INK = '#15101c';
 const MOODS = ['smirk', 'grin', 'sad', 'wail', 'flat', 'o', 'talk1', 'talk2'];
 const LABEL = { logoY: 0.72, logoScale: 0.86, chips: false };
 const damp = (dt, k) => 1 - Math.exp(-dt * k);
-const REST = { mood: 'smirk', armL: [0.35, 0.3], armR: [0.35, 0.3], legL: 0, legR: 0, rx: 0, ry: 0, rz: 0, sy: 1, hop: 0, lift: 0, dx: 0, brow: 0, eyes: 1, tears: false, point: false };
+const REST = { mood: 'smirk', armL: [0.35, 0.3], armR: [0.35, 0.3], legL: 0, legR: 0, rx: 0, ry: 0, rz: 0, sy: 1, hop: 0, lift: 0, dx: 0, skew: 0, slip: 0, tears: false, point: false };
 
 function surface(x, y) {                         // how far the front of the sealed bag sticks out at x, y
   const v = Math.min(1, Math.max(0, y / BAG_H)), c = Math.min(1, Math.abs(x) / halfWidth(v, 0)) ** (1 / 0.85);
@@ -33,6 +34,8 @@ function mouthSheet() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(0.25, 0.5); return t;
 }
 
+const GOGGLE_Y = 1.9;
+
 export class Packet {
   constructor(logo, color) {
     this.color = color; this.gold = false;
@@ -41,18 +44,8 @@ export class Packet {
     this.bag = new Bag(logo, 512); this.bag.setColor(color, LABEL); this.bag.inner.visible = false;
     this.body.add(this.bag.group);
     const ink = new THREE.MeshStandardMaterial({ color: INK, roughness: 0.55 }), white = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.3 });
-    this.lidMat = new THREE.MeshStandardMaterial({ color, roughness: 0.4 });
 
-    this.eyes = [-1, 1].map((s) => {
-      const g = new THREE.Group(), x = s * 0.34, y = 1.86;
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 18), white), pupil = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 14), ink);
-      const glint = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
-      pupil.scale.z = 0.4; pupil.position.z = 0.26; glint.position.set(0.045, 0.05, 0.1); pupil.add(glint);
-      const lid = new THREE.Mesh(new THREE.SphereGeometry(0.365, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), this.lidMat), eye = new THREE.Group(); eye.scale.z = 0.6; eye.add(ball, pupil, lid);
-      const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.36, 4, 10), ink); brow.position.set(0, 0.4, 0.14);
-      g.add(eye, brow); g.position.set(x, y, surface(x, y) + 0.08); this.body.add(g);
-      return { side: s, lid, pupil, brow };
-    });
+    this.goggles = makeGoggles(GOGGLE_Y, (y) => halfWidth(y / BAG_H, 0), surface); this.body.add(this.goggles.group);
 
     this.sheet = mouthSheet();
     const mg = new THREE.PlaneGeometry(1.15, 0.575, 14, 8), p = mg.attributes.position;
@@ -76,7 +69,7 @@ export class Packet {
     this.tears = Array.from({ length: 8 }, (_, i) => {
       const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshStandardMaterial({ color: '#5cc4ff', roughness: 0.1 })); m.scale.y = 1.4; m.visible = false; m.userData.k = i / 8; this.body.add(m); return m;
     });
-    this.wardrobe(); this.now = structuredClone(REST); this.target = REST; this.t = 0; this.talking = false; this.squash = 0; this.squashV = 0; this.blink = 2;
+    this.wardrobe(); this.now = structuredClone(REST); this.target = REST; this.t = 0; this.talking = false; this.squash = 0; this.squashV = 0;
     this.root.traverse((o) => { o.userData.packet = true; });
   }
   wardrobe() {
@@ -91,17 +84,17 @@ export class Packet {
     cloth.computeVertexNormals(); this.cape = new THREE.Mesh(cloth, new THREE.MeshStandardMaterial({ color: '#c5161d', roughness: 0.75, side: THREE.DoubleSide }));
     this.body.add(this.crown, this.cape); this.wear();
   }
-  wear({ crown = false, cape = false, gold = false } = {}) {
-    this.crown.visible = crown; this.cape.visible = cape; if (gold === this.gold) return; this.gold = gold;
-    const c = gold ? '#e8a800' : this.color; this.bag.setColor(c, LABEL); this.lidMat.color.set(c);
-    for (const m of [this.bag.mat, this.bag.strip.material, this.lidMat]) { m.metalness = gold ? 0.8 : m === this.lidMat ? 0 : m === this.bag.mat ? 0.25 : 0.35; m.roughness = gold ? 0.24 : 0.35; }
+  wear({ crown = false, cape = false, gold = false, goggles = 'nacho' } = {}) {
+    this.crown.visible = crown; this.cape.visible = cape; this.goggles.show(goggles); if (gold === this.gold) return; this.gold = gold;
+    const c = gold ? '#e8a800' : this.color; this.bag.setColor(c, LABEL);
+    for (const m of [this.bag.mat, this.bag.strip.material]) { m.metalness = gold ? 0.8 : m === this.bag.mat ? 0.25 : 0.35; m.roughness = gold ? 0.24 : 0.35; }
   }
   pose(p) { this.target = { ...REST, ...p }; }
   poke(v = 2.2) { this.squashV -= v; }           // bounce like a full bag of air
   update(dt, eye) {
     this.t += dt; const n = this.now, g = this.target, k = damp(dt, 11), mix = (a, b) => a + (b - a) * k;
     if (Math.abs(n.ry - g.ry) > Math.PI) n.ry += Math.sign(g.ry - n.ry) * Math.PI * 2;   // after a full spin, do not unwind
-    for (const key of ['legL', 'legR', 'rx', 'ry', 'rz', 'sy', 'hop', 'lift', 'dx', 'brow', 'eyes']) n[key] = mix(n[key], g[key]);
+    for (const key of ['legL', 'legR', 'rx', 'ry', 'rz', 'sy', 'hop', 'lift', 'dx', 'skew', 'slip']) n[key] = mix(n[key], g[key]);
     for (const key of ['armL', 'armR']) n[key] = [mix(n[key][0], g[key][0]), mix(n[key][1], g[key][1])];
     this.squashV += (-this.squash * 190 - this.squashV * 11) * dt; this.squash = Math.max(-0.45, Math.min(0.35, this.squash + this.squashV * dt));
 
@@ -111,12 +104,10 @@ export class Packet {
     this.arms.forEach((a, i) => { const [r, e] = i ? n.armR : n.armL; a.up.rotation.z = a.side * r; a.low.rotation.z = a.side * e; a.up.rotation.x = -0.25; a.finger.visible = i === 1 && g.point; });
     this.legs[0].rotation.x = -n.legL; this.legs[1].rotation.x = -n.legR;
 
-    this.blink -= dt; if (this.blink < -0.12) this.blink = 1.6 + Math.random() * 3;
-    const open = this.blink < 0 ? 0.06 : n.eyes, look = this.body.worldToLocal(eye.clone()).sub(new THREE.Vector3(0, 1.86, 0.4)).normalize();
-    for (const e of this.eyes) {
-      e.lid.rotation.x = 1.5 - 2.6 * open; e.pupil.visible = open > 0.12; e.pupil.position.x = Math.max(-0.12, Math.min(0.12, look.x * 0.16)); e.pupil.position.y = Math.max(-0.1, Math.min(0.12, look.y * 0.16));
-      e.brow.rotation.z = Math.PI / 2 + e.side * n.brow; e.brow.position.y = 0.3 + 0.12 * Math.min(1, open);
-    }
+    const g3 = this.goggles, look = this.body.worldToLocal(eye.clone()).sub(new THREE.Vector3(0, GOGGLE_Y, 0.4)).normalize();
+    g3.group.rotation.z = n.skew; g3.group.position.y = GOGGLE_Y - n.slip - this.squash * 0.12; g3.group.position.z = Math.max(0, n.slip) * 0.6;   // they bounce a little late on the face
+    const pass = this.t % 3.4;                   // a glint runs across the lens, and the shine shifts as you walk around
+    g3.glint.offset.x = -look.x * 0.12 - (pass < 0.7 ? Math.sin((pass / 0.7) * Math.PI * 0.5) : 0);
     const mood = this.talking ? (['talk1', 'talk2', g.mood, 'talk2'])[Math.floor(this.t * 9) % 4] : g.mood, m = MOODS.indexOf(mood);
     this.sheet.offset.set((m % 4) * 0.25, m < 4 ? 0.5 : 0);
     for (const d of this.tears) {
