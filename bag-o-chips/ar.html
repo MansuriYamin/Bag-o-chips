@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content">
+<meta name="theme-color" content="#5b1fa6">
+<title>Wake the Packet: Bag O' Chips</title>
+<meta name="description" content="Point your phone anywhere and a Bag O' Chips packet drops in. Nobody knows what it will do.">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ar.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body data-stage="intro">
+<video id="cam" playsinline muted></video>
+<canvas id="world"></canvas>
+<canvas id="three" role="img" aria-label="Bag O' Chips packet standing in front of you"></canvas>
+
+<main>
+  <header>
+    <a href="./" aria-label="Back to home"><img class="logo" src="assets/logo.png" alt="Bag O' Chips" width="1290" height="942"></a>
+    <div class="tools">
+      <a href="./" class="round" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6.5 10v9h11v-9"/></svg></a>
+      <button id="sound" class="round" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/><path class="off" d="m16 9 5 6m0-6-5 6"/></svg></button>
+    </div>
+  </header>
+
+  <section class="intro">
+    <h1>Wake the packet</h1>
+    <p>Point your phone anywhere. A packet drops in and does whatever it wants.</p>
+    <fieldset id="modes" hidden>
+      <legend>Test mode</legend>
+      <label><input type="radio" name="mode" value="sensor" checked> Stand still <small>motion sensors</small></label>
+      <label><input type="radio" name="mode" value="world"> Walk around <small>8th Wall, 2 MB more</small></label>
+      <label>Act <select id="act"><option value="">Surprise</option></select></label>
+    </fieldset>
+    <button id="go" class="go">Open camera</button>
+    <button id="plain" class="link">Play without camera</button>
+    <p id="error" class="error" role="alert"></p>
+    <p class="small">Your clip is saved on this phone only. We never upload it.</p>
+  </section>
+
+  <p id="hint" class="tip" role="status"></p>
+  <button id="find" class="find" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Bring it back</button>
+  <p id="words" class="words" aria-live="polite"></p>
+
+  <section class="after">
+    <p id="badge" class="badge" role="status"></p>
+    <button id="watch" class="go">Watch my clip</button>
+    <button id="again" class="pill">Wake it again</button>
+  </section>
+
+  <section class="result" aria-label="Your clip">
+    <video id="play" playsinline controls loop></video><img id="still" alt="Your picture with the packet" hidden>
+    <div class="bar"><button id="share" class="go">Share</button><button id="save" class="pill">Save</button></div>
+    <p id="how" class="small"></p>
+    <button id="more" class="link">Wake it again</button>
+  </section>
+</main>
+<details id="report" hidden><summary>Test results</summary><pre id="numbers"></pre><button id="copy" class="pill">Copy</button></details>
+<script type="module" src="js/ar/app.js"></script>
+</body>
+</html>

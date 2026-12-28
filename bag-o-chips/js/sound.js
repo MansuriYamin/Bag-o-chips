@@ -40,8 +40,26 @@ const SOUNDS = {
   seal() { noise(0.6, 1800, 0.45, { to: 5200, grain: 0.4 }); },
   stamp() { tone(150, 42, 0.35, 0.9); noise(0.12, 1400, 0.7, { grain: 0 }); },
   dha() { tone(130, 55, 0.22, 0.4); },
+  boing() { tone(190, 520, 0.2, 0.35, 'triangle'); noise(0.08, 3000, 0.25); },
+  shine() { [880, 1175, 1480, 1760].forEach((f, i) => setTimeout(() => tone(f, f, 0.4, 0.16), i * 70)); },
+  fanfare() { [[392, 0], [392, 130], [523, 260], [659, 390], [784, 520]].forEach(([f, t]) => setTimeout(() => tone(f, f, t > 500 ? 0.5 : 0.16, 0.22, 'square'), t)); },
+  scratch() { noise(0.13, 700, 0.8, { q: 2.5, grain: 0, to: 3600 }); setTimeout(() => noise(0.22, 3200, 0.8, { q: 2.5, grain: 0, to: 260 }), 120); },
   tak() { noise(0.05, 2400, 0.22, { q: 4, grain: 0 }); tone(620, 480, 0.05, 0.12, 'triangle'); },
 };
 export function play(kind) { try { ready(); SOUNDS[kind](); } catch { /* sound is optional */ } }
+// Cartoon chatter that stands in for a recorded voice. One call is one syllable.
+export function babble(pitch = 1) {
+  try { ready(); const f = 190 * pitch * (0.85 + Math.random() * 0.5); tone(f, f * (0.8 + Math.random() * 0.45), 0.095, 0.3, 'sawtooth'); noise(0.03, 2600, 0.1, { grain: 0 }); } catch { /* sound is optional */ }
+}
+// Asks iPhones to play even when the silent switch is on.
+export function speakUp() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* older phones */ } }
 export function tapeTrack() { try { ready(); return tape.stream.getAudioTracks()[0]; } catch { return null; } }
+// Recorded sound. The level can be changed while it plays.
+export function decode(bytes) { ready(); return ac.decodeAudioData(bytes); }
+export function playBuffer(buffer, gain = 1, loop = false) {
+  try {
+    ready(); const s = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime; s.buffer = buffer; s.loop = loop; g.gain.value = gain; plug(s.connect(g)); s.start();
+    return { time: () => ac.currentTime - t0, level: (v) => g.gain.setTargetAtTime(v, ac.currentTime, 0.06), stop: () => { try { s.stop(); } catch { /* already over */ } }, onend: (f) => { s.onended = f; } };
+  } catch { return null; }
+}
 export const audioClock = () => ac?.currentTime ?? 0;
