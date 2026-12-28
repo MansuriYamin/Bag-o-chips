@@ -12,29 +12,17 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).parent; OUT = HERE.parent.parent / 'assets' / 'voice'; SR = 24000
-# pitch: semitones up (also shrinks the mouth, so it sounds small and cartoony). act: how far the tune of the speech is stretched.
-# tempo: final speed, so a squeaky voice does not also become a rushed one.
-CAST = {
-    'roast': dict(pitch=3.8, speed=0.84, act=0.7, flick=2, tempo=1.07),
-    'rona': dict(pitch=4.2, speed=0.8, act=0.8, flick=-3, sob=True, tempo=1.0),
-    'aalsi': dict(pitch=0.5, speed=0.8, act=0.4, flick=-3, yawn=True, tempo=1.04),
-    'dance': dict(pitch=4, speed=0.9, act=0.6, flick=2, tempo=0.96),
-    'raja': dict(pitch=-1, speed=0.92, act=0.7, flick=-1.5, hall=True, tempo=1.04),
-    'gold': dict(pitch=4.8, speed=0.8, act=0.7, flick=3, shine=True, tempo=0.92),
+# It is one packet, so it has one voice: the same fixed pitch shift for every line of every act. Never vary pitch inside a line;
+# it also changes the size of the mouth and sounds like another speaker. Mood comes from pace and from sounds around the words.
+PITCH = 3.5       # semitones up
+CAST = {          # speed: how the line is spoken. tempo: final pace after the shift.
+    'roast': dict(speed=0.84, tempo=1.16),
+    'rona': dict(speed=0.8, tempo=1.08, sniff=True),
+    'aalsi': dict(speed=0.8, tempo=0.92, sigh=True),
+    'dance': dict(speed=0.9, tempo=0.98),
+    'raja': dict(speed=0.92, tempo=0.9, hall=True),
+    'gold': dict(speed=0.8, tempo=1.0),
 }
-
-def smooth(x, n): return np.convolve(np.pad(x, n // 2, 'edge'), np.ones(n) / n, 'valid')[:len(x)]
-
-def tune(x):
-    """Pitch of the speech every 10 ms in semitones around its middle, and loudness."""
-    hop, win = SR // 100, SR // 25; n = max(1, (len(x) - win) // hop); st = np.full(n, np.nan); loud = np.zeros(n)
-    for i in range(n):
-        f = x[i * hop:i * hop + win]; f = f - f.mean(); loud[i] = np.sqrt((f ** 2).mean())
-        s = np.fft.rfft(f * np.hanning(win), win * 2); a = np.fft.irfft(s * s.conj()); lo, hi = SR // 420, SR // 70; k = lo + a[lo:hi].argmax()
-        if loud[i] > 0.012 and a[k] > 0.35 * a[0]: st[i] = 12 * np.log2(SR / k / 100)
-    ok = ~np.isnan(st); mid = np.median(st[ok]) if ok.any() else 0
-    st = np.interp(np.arange(n), np.flatnonzero(ok), st[ok]) - mid if ok.sum() > 3 else np.zeros(n)
-    return smooth(np.clip(st, -7, 7), 9), loud
 
 def warp(x, semis):
     """Speed the tape up and down so pitch follows semis (one value per 10 ms)."""
@@ -42,20 +30,10 @@ def warp(x, semis):
     return np.interp(np.arange(int(t[-1])), t[:-1], x)
 
 def act(x, c, seed):
-    r = np.random.default_rng(seed); st, loud = tune(x); n = len(st); extra = np.zeros(n); talk = smooth((loud > 0.02).astype(float), 7) > 0.3
-    edges = np.flatnonzero(np.diff(np.concatenate([[0], talk.astype(int), [0]])))
-    for a, b in zip(edges[::2], edges[1::2]):                      # each phrase starts somewhere new and ends with a flick
-        k = np.linspace(0, 1, b - a); extra[a:b] = r.uniform(-1, 1.6) + np.sin(k * np.pi) * r.uniform(0.3, 1.6) + c['flick'] * np.clip((k - 0.72) / 0.28, 0, 1) ** 1.5
-    t = np.arange(n) / 100
-    if c.get('sob'): extra += np.sin(t * 2 * np.pi * 6.5) * 0.7 * (0.4 + 0.6 * np.linspace(0, 1, n))
-    if c.get('yawn'): extra += np.sin(t * 2 * np.pi * 0.45) * 1.2
-    if c.get('hall'): extra += np.sin(t * 2 * np.pi * 5) * 0.25
-    y = warp(x, c['pitch'] + st * c['act'] + smooth(extra, 5))
-    if c.get('sob'): y = y * (1 - 0.16 * (0.5 + 0.5 * np.sin(np.arange(len(y)) / SR * 2 * np.pi * 8)))
-    if c.get('sob'): y = np.concatenate([y, sniff(r)])
-    if c.get('yawn'): y = np.concatenate([sigh(r), y])
+    r = np.random.default_rng(seed); y = warp(x, np.full(2, PITCH))
+    if c.get('sniff'): y = np.concatenate([y, sniff(r)])
+    if c.get('sigh'): y = np.concatenate([sigh(r), y])
     if c.get('hall'): y = echo(y, [(0.09, 0.14), (0.19, 0.1), (0.31, 0.06)], 0.35)
-    if c.get('shine'): y = echo(y, [(0.12, 0.08), (0.24, 0.05)], 0.25)
     y = y / (np.sqrt((y[np.abs(y) > 0.01] ** 2).mean()) + 1e-6) * 0.2; y = np.tanh(y * 1.25)
     return y / max(1, np.abs(y).max() / 0.92)
 
