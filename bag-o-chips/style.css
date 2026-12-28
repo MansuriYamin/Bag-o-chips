@@ -9,10 +9,11 @@
 [hidden] { display: none !important; }
 html, body { height: 100%; }
 body { background: var(--chip); color: var(--ink); font: 400 17px/1.35 Kalam, cursive; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+a.round { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 :focus-visible { outline: 4px solid var(--packet); outline-offset: 2px; }
 h2:focus { outline: none; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sr { position: absolute; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 main { height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); overflow: hidden; }
 header { display: flex; justify-content: space-between; align-items: flex-start; padding: max(12px, env(safe-area-inset-top)) 16px 0; position: relative; z-index: 2; pointer-events: none; }

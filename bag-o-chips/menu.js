@@ -8,6 +8,8 @@ export const SHOP = {
   hoursText: 'Saturday and Sunday, 7 PM to 12 AM',
   openDays: [6, 0],     // 0 = Sunday, 6 = Saturday
   openHour: 19,         // 7 PM, closes at midnight
+  instagram: '',        // your handle without the @, e.g. 'bagochips'. Copied for customers when they share.
+  tagOffer: '',         // e.g. 'Show your tagged story, get a free sauce'. Shown after a video is made; empty = hidden.
   samplePrices: true,   // set to false once the real prices are in; hides the "sample prices" note
 };
 

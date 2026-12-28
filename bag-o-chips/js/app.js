@@ -1,5 +1,6 @@
 import { SHOP, PACKS, FILLINGS, READY } from '../menu.js';
 import { BagScene } from './scene.js';
+import { openState } from './shop.js';
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -160,13 +161,6 @@ async function share() {
 }
 
 // ---------- menu ----------
-function openState(now = new Date()) {
-  const ist = new Date(now.getTime() + (now.getTimezoneOffset() + 330) * 60000);
-  const today = SHOP.openDays.includes(ist.getDay());
-  if (today && ist.getHours() >= SHOP.openHour) return 'Open now, until midnight';
-  if (today) return 'Opens today at 7 PM';
-  return 'Closed today. ' + SHOP.hoursText;
-}
 function buildMenu() {
   $('addr').textContent = SHOP.address; $('map').href = SHOP.mapUrl;
   $('ready').replaceChildren(...READY.map((r) => {

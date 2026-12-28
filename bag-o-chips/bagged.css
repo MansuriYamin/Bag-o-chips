@@ -1,0 +1,47 @@
+.tools a, .tools button { background: var(--chip); }
+.stage { margin-top: 0; grid-row: 1 / 3; grid-column: 1; }
+header { grid-row: 1; grid-column: 1; }
+.stage > * { position: absolute; }
+.cut { inset: 96px 0 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.cut h1 { font: 400 clamp(26px, 8vw, 44px)/1 Lilita, sans-serif; text-align: center; text-wrap: balance; }
+#cutter { flex: 0 1 auto; min-height: 0; max-width: 88%; aspect-ratio: 1; object-fit: contain; touch-action: none; }
+#cutter.movable { cursor: grab; }
+#card { inset: 0; margin: auto; height: 100%; max-width: 100%; aspect-ratio: 9 / 16; object-fit: contain; }
+[data-stage=attack] #bag { cursor: crosshair; }
+
+body:not([data-stage=face]) :is(.cut, .for-face), body:not([data-stage=attack]) :is(#bag, .for-attack), body:not([data-stage=card]) :is(#card, .for-card) { display: none; }
+[data-stage=card] .logo { visibility: hidden; }
+[data-stage=card] .hint { bottom: 0; background: var(--ink); color: var(--chip); width: fit-content; margin: auto; padding: 2px 16px; border-radius: 16px; font-size: 16px; }
+[data-stage=card] .hint:empty { display: none; }
+
+.for-face, .for-card { padding: 0 16px; display: grid; gap: 10px; }
+.for-face .bar { padding: 0; }
+.ways { display: flex; gap: 8px; }
+.way { flex: 1; min-height: 48px; padding: 4px 6px; border: 3px solid var(--ink); border-radius: 16px; font: 400 17px/1.05 Lilita, sans-serif; }
+.way[aria-pressed=true] { background: var(--chip); }
+.name { width: 100%; min-height: 50px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; color: var(--ink); font: 700 20px Kalam, cursive; padding: 2px 16px 0; }
+.name::placeholder { color: #0009; }
+.zoom { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+.zoom input { flex: 1; height: 44px; accent-color: var(--packet); }
+.crew { list-style: none; padding: 0; display: flex; gap: 8px; }
+.crew:empty { display: none; }
+.crew button { position: relative; width: 58px; min-height: 58px; padding: 0; font-weight: 700; font-size: 14px; line-height: 1.1; overflow-wrap: anywhere; }
+.crew canvas { width: 54px; height: 54px; display: block; margin: auto; }
+.crew svg { position: absolute; right: -4px; top: -4px; width: 22px; height: 22px; padding: 3px; background: var(--ink); color: var(--chip); border-radius: 50%; }
+.small { font-size: 15px; text-align: center; }
+.offer { font: 400 20px/1.15 Lilita, sans-serif; text-align: center; }
+.for-card .go, .for-card .two { width: 100%; }
+.for-card .two { margin: 0; }
+.pill:disabled { opacity: .35; cursor: default; }
+.go:disabled { background: #0000; color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); cursor: default; }
+#weapons { justify-content: safe center; }
+#weapons button { flex: 1 0 80px; max-width: 120px; }
+#weapons svg { width: 62px; height: 78px; display: block; margin: 0 auto 2px; stroke-width: 1.6; }
+#weapons img { width: 72px; height: 78px; object-fit: contain; }
+
+@media (min-width: 860px) {
+  [data-stage=card] .stage { margin: 20px 0; }
+  .cut { inset: 130px 0 40px; }
+  #cutter { max-height: 480px; }
+}
+@media (max-height: 620px) and (max-width: 859px) { .small { display: none; } .for-face { gap: 6px; } }
